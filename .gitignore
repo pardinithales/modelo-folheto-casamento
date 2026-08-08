@@ -1,0 +1,11 @@
+# Arquivos locais do evento real — nunca publicar
+/folheto.html
+/missa-com-casamento.html
+/Missa-com-Casamento-Folheto.pdf
+/output/
+
+# Temporários de renderização, navegadores e Office
+/tmp/
+~$*
+*.bak
+

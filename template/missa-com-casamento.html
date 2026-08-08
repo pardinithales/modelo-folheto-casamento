@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Missa com Casamento — Folheto Editável</title>
+</head>
+<body>
+<style>
+  :root{
+    --laranja:#b4531a;
+    --laranja-forte:#c05a1e;
+    --ouro:#dfa63c;
+    --ouro-escuro:#4a3208;
+    --azul:#7d9cc0;
+    --papel:#f6f0dc;
+    --tinta:#1d1a14;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:#d8d2bd;
+    font-family:"Arial Narrow","Helvetica Condensed",Arial,Helvetica,sans-serif;
+    color:var(--tinta);
+    font-size:11.5pt;
+    line-height:1.32;
+  }
+
+  /* ===== barra de edição (não sai na impressão) ===== */
+  .toolbar{
+    position:sticky;top:0;z-index:50;
+    background:#2f2a20;color:#f3ead2;
+    padding:10px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;
+    box-shadow:0 2px 8px rgba(0,0,0,.35);
+    font-family:Arial,Helvetica,sans-serif;font-size:13px;
+  }
+  .toolbar label{font-weight:bold;}
+  .toolbar input{
+    padding:5px 8px;border:1px solid #9a8c66;border-radius:4px;
+    font-size:13px;width:170px;background:#fffbef;color:#222;
+  }
+  .toolbar button{
+    padding:6px 14px;border:none;border-radius:4px;cursor:pointer;
+    font-weight:bold;font-size:13px;
+  }
+  .btn-aplicar{background:var(--ouro);color:#3a2705;}
+  .btn-imprimir{background:#8fae52;color:#1e2a08;}
+  .btn-baixar{background:#7d9cc0;color:#0e1c2c;}
+  .toolbar .dica{opacity:.85;font-size:12px;flex-basis:100%;}
+  .toolbar .aviso{
+    display:none;flex-basis:100%;font-weight:bold;font-size:12px;
+    background:#5a4a1e;color:#ffe9a8;padding:5px 10px;border-radius:4px;
+  }
+
+  /* ===== folha ===== */
+  .pagina{
+    width:210mm;min-height:297mm;margin:14px auto;
+    background:var(--papel);
+    padding:11mm 10mm 12mm 10mm;
+    box-shadow:0 3px 14px rgba(0,0,0,.3);
+  }
+  [contenteditable="true"]:hover{outline:1px dashed rgba(180,83,26,.45);}
+  [contenteditable="true"]:focus{outline:2px solid rgba(180,83,26,.7);background:#fffdf2;}
+
+  .cabecalho{
+    border-top:3px double var(--ouro);
+    border-bottom:3px double var(--ouro);
+    padding:4mm 2mm 3.5mm 2mm;
+    margin-bottom:4.5mm;
+    text-align:center;
+  }
+  .cabecalho .aliancas{
+    font-size:15pt;color:var(--ouro-escuro);letter-spacing:6px;
+    margin:0 0 1.5mm 0;line-height:1;
+  }
+
+  h2.missa{
+    text-align:center;color:var(--laranja-forte);
+    font-family:"Arial Black",Arial,sans-serif;
+    font-size:26pt;letter-spacing:1.2px;margin:0 0 1.5mm 0;
+  }
+  .local-data{
+    text-align:center;font-weight:bold;font-size:11.5pt;
+    color:var(--ouro-escuro);margin:0;letter-spacing:.4px;
+  }
+  .local-data .sep{color:var(--laranja);margin:0 2mm;}
+  .assistente{
+    text-align:center;font-weight:bold;font-size:11.5pt;
+    color:var(--tinta);margin:1mm 0 0 0;letter-spacing:.4px;
+  }
+
+  .colunas{
+    column-count:3;column-gap:5.5mm;
+    column-rule:1px solid rgba(0,0,0,.12);
+    column-fill:balance;
+    text-align:justify;
+    hyphens:auto;
+    -webkit-hyphens:auto;
+  }
+
+  .banner{
+    background:linear-gradient(#e7b453,#cf9327);
+    color:var(--ouro-escuro);
+    font-weight:900;font-size:1.15em;text-align:center;
+    padding:1.2mm 2mm;border-radius:2mm;margin:3mm 0 2mm 0;
+    font-family:"Arial Black",Arial,sans-serif;letter-spacing:.5px;
+    break-inside:avoid;
+  }
+
+  h3.sec{
+    color:var(--laranja-forte);font-size:1.02em;font-weight:900;
+    text-transform:uppercase;margin:3mm 0 1mm 0;letter-spacing:.3px;
+    break-after:avoid;text-align:left;
+  }
+  h3.sec .ref{font-weight:bold;color:var(--tinta);text-transform:none;}
+
+  .rubrica{font-style:italic;color:#4a4436;font-size:.9em;margin:1mm 0;text-align:left;}
+  .fonte-cd{color:var(--laranja);font-size:.9em;font-weight:bold;margin:0 0 1mm 0;text-align:left;}
+
+  p{margin:0 0 1.6mm 0;}
+  .colunas p{break-inside:auto;orphans:2;widows:2;}
+  .bloco{margin-bottom:1.6mm;}
+
+  .num{
+    display:inline-block;background:var(--azul);color:#fff;
+    font-weight:900;font-size:.95em;min-width:5.8mm;text-align:center;
+    padding:.6mm 1mm;border-radius:1mm;margin-right:1.5mm;
+    font-family:Arial,Helvetica,sans-serif;box-shadow:0 1px 0 rgba(0,0,0,.25);
+  }
+
+  .pr{color:var(--laranja-forte);font-weight:900;}
+  .as{font-weight:900;}
+  .resp{font-weight:bold;}
+  .com{font-weight:900;color:var(--laranja);}
+  .comtxt{font-style:italic;}
+  .pausa{color:var(--laranja);font-style:italic;font-weight:normal;}
+  .inst{font-weight:900;text-transform:uppercase;}
+  .nome{color:#8a1f0e;font-weight:900;}
+
+  .oremos-inicial{
+    float:left;font-size:21pt;line-height:.74;font-weight:900;
+    color:var(--tinta);margin:.6mm 1.2mm 0 0;font-family:Georgia,"Times New Roman",serif;
+  }
+
+  .gloria p{margin:0 0 .6mm 0;}
+  .gloria .coro{font-weight:bold;}
+
+  .marca-edicao{background:#fdf3d0;}
+
+  .rodape{
+    margin-top:4mm;border-top:3px double var(--ouro);
+    padding:2mm 3mm 0 3mm;font-size:9.5pt;text-align:center;
+    color:var(--ouro-escuro);font-weight:bold;letter-spacing:.5px;
+  }
+
+  @media print{
+    @page{size:A4;margin:9mm;}
+    body{background:#fff;font-size:10pt;}
+    .toolbar{display:none !important;}
+    .pagina{width:auto;min-height:0;margin:0;padding:0;box-shadow:none;background:#fff;}
+    .colunas{column-count:3;column-fill:balance;}
+    [contenteditable="true"]:hover,[contenteditable="true"]:focus{outline:none;background:transparent;}
+  }
+</style>
+
+<div class="toolbar">
+  <label>Noiva 1: <input id="inNoiva1" placeholder="Noiva 1" value="Noiva 1"></label>
+  <label>Noivo 1: <input id="inNoivo1" placeholder="Noivo 1" value="Noivo 1"></label>
+  <label>Noiva 2: <input id="inNoiva2" placeholder="Noiva 2" value="Noiva 2"></label>
+  <label>Noivo 2: <input id="inNoivo2" placeholder="Noivo 2" value="Noivo 2"></label>
+  <button class="btn-aplicar" onclick="aplicarNomes()">Aplicar nomes</button>
+  <button class="btn-imprimir" onclick="imprimirFolheto()">🖨️ Imprimir / Salvar PDF</button>
+  <button class="btn-baixar" onclick="baixarFolheto()">⬇️ Baixar arquivo</button>
+  <span class="dica">✏️ Todo o texto do folheto é editável: clique sobre qualquer trecho e digite. Depois use “Imprimir / Salvar PDF”. Se a impressão não abrir, use “Baixar arquivo” e imprima o arquivo baixado com Ctrl+P.</span>
+  <span class="aviso" id="aviso"></span>
+</div>
+
+<div class="pagina" id="folheto" lang="pt-BR" contenteditable="true" spellcheck="false">
+
+  <div class="cabecalho">
+    <p class="aliancas">✦ ⚭ ✦</p>
+    <h2 class="missa">MISSA COM CASAMENTO</h2>
+    <p class="local-data">[PARÓQUIA OU SANTUÁRIO]<span class="sep">•</span>[CIDADE-UF]<span class="sep">•</span>[DATA]</p>
+    <p class="assistente">Assistido por Pe. [NOME DO SACERDOTE]</p>
+  </div>
+
+  <div class="colunas">
+
+    <div class="bloco">
+      <p><span class="com">COM.:</span> <span class="comtxt"><b>Todos de pé para o canto inicial!</b></span></p>
+    </div>
+
+    <div class="banner">Ritos iniciais</div>
+
+    <div class="bloco">
+      <h3 class="sec">Canto de Entrada</h3>
+      <p class="fonte-cd">Chuva de Graça</p>
+      <p><span class="num">1</span><span class="refrao">Refrão: <b>Chuva de graça, pedimos a Ti, / chuva de graça, derrama em nós, / chuva de graça, neste lugar, / derrama.</b> (bis)</span></p>
+      <p><b>1.</b> Há uma chuva de graça aqui, / está chovendo sobre todos nós, / e quem mais se entregar / mais se molhará.</p>
+      <p><b>2.</b> Há uma semente pra germinar / e muitos frutos a se produzir / na terra do coração. / Derrama tua graça.</p>
+    </div>
+
+    <div class="bloco">
+      <h3 class="sec">Saudação Inicial</h3>
+      <p><span class="pr">PR.:</span> Em nome do Pai e do Filho e do Espírito Santo.</p>
+      <p><span class="as">AS.:</span> <span class="resp">Amém!</span></p>
+      <p><span class="pr">PR.:</span> A graça de nosso Senhor Jesus Cristo, o amor do Pai e a comunhão do Espírito Santo estejam convosco!</p>
+      <p><span class="as">AS.:</span> <span class="resp">Bendito seja Deus que nos reuniu no amor de Cristo!</span></p>
+      <p class="rubrica">Breve palavra de acolhida, por conta do presidente.</p>
+    </div>
+
+    <div class="bloco">
+      <h3 class="sec">Comentário Inicial</h3>
+      <p><span class="com">COM.:</span> <span class="comtxt">Irmãos e irmãs, nossa comunidade se reúne para celebrar a Eucaristia, durante a qual haverá os casamentos de <span class="nome n-noiva1">Noiva 1</span> e <span class="nome n-noivo1">Noivo 1</span> e de <span class="nome n-noiva2">Noiva 2</span> e <span class="nome n-noivo2">Noivo 2</span>. No fundo, estaremos celebrando o amor de Deus, que justamente se torna visível no amor dos esposos e na própria Eucaristia. Peçamos a Deus por estes novos casais, a fim de que se concretizem todos os desejos e esperanças de seus corações!</span></p>
+    </div>
+
+    <div class="bloco">
+      <h3 class="sec">Ato Penitencial <span class="ref">(cantado)</span></h3>
+      <p><span class="num">2</span><span class="pr">PR.:</span> Na presença de Deus, dos irmãos e irmãs, reconheçamos nossos pecados contra a fé, a esperança e o amor! <span class="pausa">(pausa)</span> Imploremos o perdão de Deus:</p>
+      <p><b>1.</b> Senhor, que viestes salvar / os corações arrependidos, / piedade de nós, piedade de nós.</p>
+      <p><span class="resp"><b>Kyrie, eleison! Kyrie, eleison! / Kyrie, eleison! Kyrie, eleison!</b></span></p>
+      <p><b>2.</b> Ó Cristo, que viestes chamar / os pecadores humilhados, / piedade de nós, piedade de nós.</p>
+      <p><span class="resp"><b>Christe, eleison! Christe, eleison! / Christe, eleison! Christe, eleison!</b></span></p>
+      <p><b>3.</b> Senhor, que intercedeis por nós / junto a Deus Pai que nos perdoa, / piedade de nós, piedade de nós.</p>
+      <p><span class="resp"><b>Kyrie, eleison! Kyrie, eleison! / Kyrie, eleison! Kyrie, eleison!</b></span></p>
+    </div>
+
+    <div class="bloco gloria">
+      <h3 class="sec">Hino de Louvor <span class="ref">(cantado)</span></h3>
+      <p><span class="num">3</span><span class="refrao">Refrão: <b>Glória, glória, glória a Deus nas alturas! / Glória, glória, glória a Deus e aos homens toda a paz, / a sua paz.</b></span></p>
+      <p><b>1.</b> Senhor Deus, Rei dos céus, / Deus Pai onipotente, / nós vos louvamos, bendizemos, / adoramos, vos glorificamos / e damos graças por vossa imensa glória.</p>
+      <p><b>2.</b> Senhor Jesus Cristo, Filho unigênito, / Senhor Deus, Cordeiro de Deus, / Filho de Deus Pai. / Vós que tirais o pecado do mundo, / tende piedade de nós. / Vós que tirais o pecado do mundo, / acolhei a nossa súplica. / Vós que estais sentado à direita do Pai, / tende piedade de nós.</p>
+      <p><b>3.</b> Só vós sois o Santo, só vós o Senhor, / só vós o Altíssimo, Cristo Jesus, / com o Espírito Santo na glória de Deus Pai, / de Deus Pai.</p>
+      <p><span class="resp"><b>Amém, amém, amém, amém! / Amém, amém, amém, amém! / Amém!</b></span></p>
+    </div>
+
+    <div class="bloco">
+      <h3 class="sec">Coleta</h3>
+      <p><span class="oremos-inicial">O</span><b>REMOS</b> <span class="pausa">(pausa)</span>: Ó Deus, na criação do gênero humano, quisestes a união entre o homem e a mulher; estreitai no vínculo de um só amor estes vossos filhos <span class="nome n-noiva1">Noiva 1</span> e <span class="nome n-noivo1">Noivo 1</span>, <span class="nome n-noiva2">Noiva 2</span> e <span class="nome n-noivo2">Noivo 2</span>, que hoje se comprometem pela aliança conjugal, e fazei que, dando frutos de caridade, sejam testemunhas do mesmo amor. Por nosso Senhor Jesus Cristo, vosso Filho, que é Deus, e convosco vive e reina, na unidade do Espírito Santo, por todos os séculos dos séculos.</p>
+      <p><span class="as">AS.:</span> <span class="resp">Amém!</span></p>
+    </div>
+
+    <div class="banner">Rito da Palavra</div>
+
+    <div class="bloco">
+      <h3 class="sec">I Leitura <span class="ref">(Gn 1,26-28.31a)</span></h3>
+      <p><span class="num">4</span>Leitura do Livro do Gênesis. — Deus disse: “Façamos o homem à nossa imagem e à nossa semelhança. Que ele domine os peixes do mar, os pássaros do céu, os animais domésticos, todos os animais selvagens e todos os répteis que se arrastam sobre a terra”.</p>
+      <p>E Deus criou o homem à sua imagem: ele o criou à imagem de Deus; criou-os homem e mulher. E Deus os abençoou e lhes disse: “Sede fecundos, multiplicai-vos, enchei a terra e dominai-a. Comandai os peixes do mar e as aves do céu e todo ser vivo que se arrasta sobre a terra”.</p>
+      <p>E Deus contemplou tudo o que tinha feito, e gostou. Ele achou tudo muito bom. — Palavra do Senhor.</p>
+      <p><span class="as">AS.:</span> <span class="resp">Graças a Deus!</span></p>
+    </div>
+
+    <div class="bloco">
+      <h3 class="sec">Salmo Responsorial <span class="ref">(Sl 127/128 — cantado)</span></h3>
+      <p><span class="num">5</span><span class="refrao">Refrão: <b>Felizes os que temem o Senhor / e trilham seus caminhos.</b> (bis)</span></p>
+      <p><b>1.</b> Feliz és tu, se temes o Senhor / e trilhas seus caminhos. / Do trabalho de tuas mãos hás de viver, / serás feliz, tudo irá bem.</p>
+      <p><b>2.</b> A tua esposa é uma videira bem fecunda / no coração da tua casa; / os teus filhos são rebentos de oliveira / ao redor de tua mesa.</p>
+      <p><b>3.</b> Será assim abençoado todo homem / que teme o Senhor. / O Senhor te abençoe de Sião / cada dia de tua vida.</p>
+    </div>
+
+    <div class="bloco">
+      <h3 class="sec">II Leitura <span class="ref">(1Jo 4,7-12)</span></h3>
+      <p><span class="num">6</span>Leitura da Primeira Carta de São João. — Irmãos bem-amados: Amemo-nos uns aos outros, porque o amor vem de Deus. Todo aquele que ama é gerado por Deus e conhece a Deus. Quem não ama não aprendeu a conhecer a Deus, pois Deus é amor.</p>
+      <p>O amor de Deus se manifestou a nós assim: Deus enviou ao mundo o seu Filho único, para que nós tenhamos a vida por meio dele. Eis o resumo do amor de Deus: não fomos nós que amamos a Deus, mas ele nos amou por primeiro, enviando-nos o seu Filho, que morreu na cruz por causa de nossos pecados.</p>
+      <p>Irmãos queridos! Se Deus nos amou tanto, nós também devemos amar-nos uns aos outros. Ninguém nunca viu a Deus. Mas se nós nos amarmos uns aos outros, Deus permanece conosco e seu amor em nós é perfeito. — Palavra do Senhor.</p>
+      <p><span class="as">AS.:</span> <span class="resp">Graças a Deus!</span></p>
+    </div>
+
+    <div class="bloco">
+      <h3 class="sec">Aclamação ao Evangelho</h3>
+      <p><span class="num">7</span><span class="refrao"><b>Aleluia! Aleluia! / A minh’alma abrirei. / Aleluia! Aleluia! / Cristo é meu Rei.</b> (3x)</span></p>
+    </div>
+
+    <div class="bloco">
+      <h3 class="sec">Evangelho <span class="ref">(Jo 15,12-16)</span></h3>
+      <p><span class="num">8</span><span class="pr">PR.:</span> O Senhor esteja convosco.</p>
+      <p><span class="as">AS.:</span> <span class="resp">Ele está no meio de nós.</span></p>
+      <p><span class="pr">PR.:</span> Proclamação do Evangelho de ✠ Jesus Cristo segundo João.</p>
+      <p><span class="as">AS.:</span> <span class="resp">Glória a vós, Senhor!</span></p>
+      <p>Naquele tempo, Jesus disse aos seus discípulos: “O meu mandamento é este: amai-vos uns aos outros como eu vos amei. Não existe maior prova de amor do que dar a vida por quem se ama. Vós sois meus amigos se fazeis o que vos mando.</p>
+      <p>Eu já não vos chamo servos, porque o servo não conhece a vontade do seu patrão. Eu vos chamo amigos, porque tudo o que aprendi de meu Pai, vós o conheceis.</p>
+      <p>Não fostes vós que me escolhestes, mas fui eu quem vos escolheu e nomeou para irdes e produzirdes fruto e para que o vosso fruto permaneça. Sendo assim, tudo o que pedirdes ao Pai em meu nome, ele vos dará”. — Palavra da Salvação.</p>
+      <p><span class="as">AS.:</span> <span class="resp">Glória a vós, Senhor!</span></p>
+    </div>
+
+    <div class="bloco">
+      <h3 class="sec">Homilia</h3>
+      <p class="rubrica">Por conta do presidente.</p>
+    </div>
+
+    <div class="bloco">
+      <h3 class="sec">Diálogo</h3>
+      <p class="rubrica">Após a homilia, estando todos de pé, o presidente saúda os noivos com estas ou análogas palavras:</p>
+      <p><span class="num">9</span><span class="pr">PR.:</span> Aqui viestes, caros noivos, para que, na presença do sacerdote e da comunidade cristã, o vosso amor seja marcado pelo Cristo com um sinal sagrado. O Cristo abençoa o vosso amor. Sede, portanto, bem-vindos. Possais amar-vos e ser sinais da presença de Deus no meio de vós. Que o vosso gesto sirva para enriquecimento e crescimento desta comunidade. Tendo-vos consagrado pelo Batismo, o Cristo vai enriquecer-vos agora com o sacramento do Matrimônio, a fim de que sejais fiéis, cada um ao seu cônjuge, e a todos os vossos deveres.</p>
+      <p class="rubrica">O presidente interroga os noivos quanto à liberdade com que assumem seus compromissos, quanto à fidelidade que cada um devotará ao seu cônjuge e quanto à educação dos filhos.</p>
+      <p><span class="num">10</span><span class="pr">PR.:</span> Por isso, eu vos pergunto perante a Igreja: Viestes aqui para unir-vos em matrimônio. É de livre e espontânea vontade que o fazeis?</p>
+      <p><span class="as">NOIVOS:</span> <span class="resp">Sim.</span></p>
+      <p><span class="pr">PR.:</span> Abraçando o matrimônio, ides prometer fidelidade, cada um ao seu cônjuge. É por toda a vida que o prometeis?</p>
+      <p><span class="as">NOIVOS:</span> <span class="resp">Sim.</span></p>
+      <p><span class="pr">PR.:</span> Estais dispostos a receber com amor os filhos que Deus vos confiar, educando-os no amor de Cristo e da Igreja?</p>
+      <p><span class="as">NOIVOS:</span> <span class="resp">Sim.</span></p>
+    </div>
+
+    <div class="bloco">
+      <h3 class="sec">Consentimento</h3>
+      <p><span class="com">COM.:</span> <span class="comtxt">Os noivos vão dar provas de que se amam, dando-se as mãos.</span></p>
+      <p><span class="num">11</span><span class="pr">PR.:</span> Para manifestar os vossos consentimentos diante de Deus e da Igreja, aqui reunida, dai-vos, em cada casal, a mão direita.</p>
+      <p class="rubrica">Os noivos se dão as mãos. Cada noivo diz, por sua vez:</p>
+      <p><span class="as">NOIVO:</span> <span class="resp">Eu, (<span class="nome n-noivo1">Noivo 1</span>, <span class="nome n-noivo2">Noivo 2</span>), / te recebo, (<span class="nome n-noiva1">Noiva 1</span>, <span class="nome n-noiva2">Noiva 2</span>), por minha mulher, e te prometo ser fiel na alegria e na tristeza, na saúde e na doença, / amando-te e respeitando-te todos os dias da minha vida.</span></p>
+      <p class="rubrica">Cada noiva diz, por sua vez:</p>
+      <p><span class="as">NOIVA:</span> <span class="resp">Eu, (<span class="nome n-noiva1">Noiva 1</span>, <span class="nome n-noiva2">Noiva 2</span>), / te recebo, (<span class="nome n-noivo1">Noivo 1</span>, <span class="nome n-noivo2">Noivo 2</span>), por meu marido, e te prometo ser fiel na alegria e na tristeza, na saúde e na doença, / amando-te e respeitando-te todos os dias da minha vida.</span></p>
+      <p class="rubrica">O presidente declara:</p>
+      <p><span class="pr">PR.:</span> Deus confirme estes compromissos que manifestastes perante a Igreja e derrame sobre vós as suas bênçãos. O que Deus uniu, o homem não separe.</p>
+      <p><span class="as">AS.:</span> <span class="resp">Amém!</span></p>
+    </div>
+
+    <div class="bloco">
+      <h3 class="sec">Bênção e Entrega das Alianças</h3>
+      <p><span class="com">COM.:</span> <span class="comtxt">A aliança é o sinal da fidelidade ao amor. Como Deus é fiel, assim deverão ser os neocasados.</span></p>
+      <h3 class="sec">Canto: Entrada das Alianças</h3>
+      <p class="fonte-cd">Escolhi Te Esperar</p>
+      <p><b>1.</b> Pra maior festa da vida, / quem convida é o amor. / O céu acende luzes / e nos faz um favor.</p>
+      <p><b>2.</b> Sinceridade no olhar, / linda canção vai embalar. / Quero encontrar meu par / pra minha dança começar.</p>
+      <p><span class="refrao">Refrão: <b>Segura a minha mão, / você terá que me cuidar. / É teu meu coração, / se você for meu par. / Ninguém gosta de solidão, / mas escolhi te esperar. / Fiz uma oração / pra este dia chegar.</b></span></p>
+      <p><b>3.</b> O amor, ele não é cego, / ele sabe os passos que precisa dar. / Só Deus sabe conjugar amor, / afinal, é o próprio verbo amar. / O amor está tão perto, / mas só no tempo certo vai chegar.</p>
+      <p><span class="resp"><b>Fiz uma oração / pra este dia chegar. / Fiz uma oração / pra este dia chegar.</b></span></p>
+      <p class="rubrica">Bênção das alianças — instrumental: Ave Maria de Schubert, como fundo musical.</p>
+      <p><span class="num">12</span><span class="pr">PR.:</span> Ó Deus, abençoai estes vossos filhos e santificai-os no seu amor. Que estas alianças, sinais de fidelidade, recordem aos neocasados as suas promessas. Por Cristo, nosso Senhor.</p>
+      <p><span class="as">AS.:</span> <span class="resp">Amém!</span></p>
+      <p class="rubrica">Em cada casal, os neocasados entregam as alianças um ao outro, cada qual dizendo, por sua vez:</p>
+      <p><span class="as">MARIDO:</span> <span class="resp">(<span class="nome n-noiva1">Noiva 1</span>, <span class="nome n-noiva2">Noiva 2</span>), / recebe esta aliança / em sinal do meu amor e da minha fidelidade. / Em nome do Pai, do Filho e do Espírito Santo.</span></p>
+      <p><span class="as">ESPOSA:</span> <span class="resp">(<span class="nome n-noivo1">Noivo 1</span>, <span class="nome n-noivo2">Noivo 2</span>), / recebe esta aliança / em sinal do meu amor e da minha fidelidade. / Em nome do Pai, do Filho e do Espírito Santo.</span></p>
+    </div>
+
+    <div class="bloco">
+      <h3 class="sec">Oração da Assembleia</h3>
+      <p><span class="num">13</span><span class="pr">PR.:</span> Irmãos e irmãs, Jesus prometeu atender-nos quando estivermos unidos no amor e na fé. Aproveitemos este momento de união e rezemos!</p>
+      <p><b>1.</b> Pelos casais <span class="nome n-noiva1">Noiva 1</span> e <span class="nome n-noivo1">Noivo 1</span>, <span class="nome n-noiva2">Noiva 2</span> e <span class="nome n-noivo2">Noivo 2</span>, unidos no vínculo do matrimônio, para que possam andar sempre no amor, na fé e na esperança, rezemos ao Senhor:</p>
+      <p><span class="as">AS.:</span> <span class="resp">Senhor, atendei a nossa prece!</span></p>
+      <p class="rubrica">(Repete-se a resposta após cada prece.)</p>
+      <p><b>2.</b> Para que Deus lhes conceda o dom dos filhos, rezemos ao Senhor:</p>
+      <p><b>3.</b> Para que possam sempre vencer as dificuldades da vida, rezemos ao Senhor:</p>
+      <p><b>4.</b> Para que estejam sempre abertos aos irmãos e irmãs, especialmente aos mais necessitados, rezemos ao Senhor:</p>
+      <p class="rubrica">Pedidos espontâneos da assembleia.</p>
+      <p><span class="pr">PR.:</span> <span class="pausa">(conclusão espontânea)</span></p>
+    </div>
+
+    <div class="banner">Rito sacramental</div>
+
+    <div class="bloco">
+      <h3 class="sec">Preparação das Ofertas <span class="ref">(Canto de Ofertório)</span></h3>
+      <p class="fonte-cd">Vidas que se Ofertam</p>
+      <p><span class="num">14</span><b>1.</b> Vidas que se ofertam neste altar / para novas vidas gerar, / como o grão de trigo cai e morre para frutificar.</p>
+      <p><b>2.</b> Dons que se consagram neste altar, / o Eterno vem o tempo tocar, / sacrifício de amor que sempre se renovará. / Como no altar da cruz, o milagre da vida se fará.</p>
+      <p><span class="refrao">Refrão: <b>Hoje nossa pobreza se encontra no altar / com a tua grandeza, Senhor. / Nossa vida perdida no vinho e no pão, / eis a nossa oferta de amor, / de amor, / de amor.</b></span></p>
+    </div>
+
+    <div class="bloco">
+      <h3 class="sec">Orai, irmãos e irmãs...</h3>
+      <p><span class="num">15</span><span class="as">AS.:</span> <span class="resp">Receba o Senhor por tuas mãos este sacrifício, para a glória de seu nome, para nosso bem e de toda a santa Igreja!</span></p>
+      <p class="rubrica">(Sobre as oferendas)</p>
+      <p><span class="oremos-inicial">S</span><b>ENHOR</b>, recebei esta oblação em favor da sagrada aliança do Matrimônio, e vós, que sois o autor de tão grande sacramento, sede também sua providência e proteção. Por Cristo, nosso Senhor.</p>
+      <p><span class="as">AS.:</span> <span class="resp">Amém!</span></p>
+    </div>
+
+    <div class="bloco">
+      <h3 class="sec">Oração Eucarística II</h3>
+      <p class="rubrica"><b>Prefácio: A dignidade da aliança matrimonial</b></p>
+      <p><span class="num">16</span><span class="pr">PR.:</span> O Senhor esteja convosco.</p>
+      <p><span class="as">AS.:</span> <span class="resp">Ele está no meio de nós.</span></p>
+      <p><span class="pr">PR.:</span> Corações ao alto.</p>
+      <p><span class="as">AS.:</span> <span class="resp">O nosso coração está em Deus.</span></p>
+      <p><span class="pr">PR.:</span> Demos graças ao Senhor, nosso Deus.</p>
+      <p><span class="as">AS.:</span> <span class="resp">É nosso dever e nossa salvação.</span></p>
+      <p><span class="pr">PR.:</span> Na verdade, é digno e justo, é nosso dever e salvação dar-vos graças, sempre e em todo lugar, Senhor, Pai santo, Deus eterno e todo-poderoso.</p>
+      <p>Nas núpcias, firmastes um suave jugo de amor e uma aliança indissolúvel de paz, para que a união casta e fecunda dos esposos faça crescer o número dos vossos filhos.</p>
+      <p>Por vossa benevolência e vosso dom inefável, ordenais a vida natural e a vida da graça, para que os nascimentos deem beleza ao mundo e o novo nascimento no Batismo faça crescer a Igreja, por Cristo, Senhor nosso.</p>
+      <p>Por ele, com os anjos e todos os santos, entoamos um hino em vosso louvor, cantando <span class="pausa">(dizendo)</span> a uma só voz:</p>
+      <h3 class="sec">Santo <span class="ref">(cantado)</span></h3>
+      <p><span class="resp"><b>Santo! Santo! Santo é o Senhor! / Santo! Santo! Santo é o Senhor! / O céu e a terra proclamam vossa glória. / Hosana nas alturas! Hosana nas alturas! / Bendito o que vem em nome do Senhor. / Hosana nas alturas! Hosana nas alturas! / Santo! Santo! Santo é o Senhor! / Santo! Santo! Santo é o Senhor!</b></span></p>
+      <p><span class="pr">PR.:</span> Na verdade, ó Pai, vós sois Santo, fonte de toda santidade. Santificai, pois, estes dons, derramando sobre eles o vosso Espírito, a fim de que se tornem para nós o Corpo e ✠ o Sangue de nosso Senhor Jesus Cristo.</p>
+      <p><span class="as">AS.:</span> <span class="resp">Enviai o vosso Espírito Santo!</span></p>
+      <p><span class="pr">PR.:</span> Estando para ser entregue e abraçando livremente a paixão, Jesus tomou o pão, pronunciou a bênção de ação de graças, partiu e o deu a seus discípulos, dizendo:</p>
+      <p class="inst">Tomai, todos, e comei: isto é o meu Corpo, que será entregue por vós.</p>
+      <p>Do mesmo modo, no fim da Ceia, ele tomou o cálice em suas mãos e, dando graças novamente, o entregou a seus discípulos, dizendo:</p>
+      <p class="inst">Tomai, todos, e bebei: este é o cálice do meu Sangue, o Sangue da nova e eterna Aliança, que será derramado por vós e por todos para remissão dos pecados.</p>
+      <p class="inst">Fazei isto em memória de mim.</p>
+      <p><span class="pr">PR.:</span> Mistério da fé!</p>
+      <p><span class="as">AS.:</span> <span class="resp">Anunciamos, Senhor, a vossa morte e proclamamos a vossa ressurreição. Vinde, Senhor Jesus!</span></p>
+      <p><span class="pr">PR.:</span> Celebrando, pois, o memorial da morte e ressurreição do vosso Filho, nós vos oferecemos, ó Pai, o Pão da vida e o Cálice da salvação; e vos agradecemos porque nos tornastes dignos de estar aqui na vossa presença e vos servir.</p>
+      <p><span class="as">AS.:</span> <span class="resp">Aceitai, ó Senhor, a nossa oferta!</span></p>
+      <p><span class="pr">PR.:</span> Suplicantes, vos pedimos que, participando do Corpo e Sangue de Cristo, sejamos reunidos pelo Espírito Santo num só corpo.</p>
+      <p><span class="as">AS.:</span> <span class="resp">O Espírito nos una num só corpo!</span></p>
+      <p><span class="pr">PR.:</span> Lembrai-vos, ó Pai, da vossa Igreja que se faz presente pelo mundo inteiro; que ela cresça na caridade, em comunhão com o Papa [NOME DO PAPA], com o nosso Bispo [NOME DO BISPO], os bispos do mundo inteiro, os presbíteros, os diáconos e todos os ministros do vosso povo.</p>
+      <p><span class="as">AS.:</span> <span class="resp">Lembrai-vos, ó Pai, da vossa Igreja!</span></p>
+      <p><span class="pr">PR.:</span> Lembrai-vos também, na vossa misericórdia, dos nossos irmãos e irmãs que adormeceram na esperança da ressurreição e de todos os que partiram desta vida; acolhei-os junto a vós na luz da vossa face.</p>
+      <p><span class="as">AS.:</span> <span class="resp">Concedei-lhes, ó Senhor, a luz eterna!</span></p>
+      <p><span class="pr">PR.:</span> Enfim, nós vos pedimos, tende piedade de todos nós e dai-nos participar da vida eterna, com a Virgem Maria, Mãe de Deus, São José, seu esposo, os Apóstolos e todos os Santos que neste mundo viveram na vossa amizade, a fim de vos louvarmos e glorificarmos por Jesus Cristo, vosso Filho.</p>
+      <p><span class="pr">PR.:</span> Por Cristo, com Cristo, e em Cristo, a vós, Deus Pai todo-poderoso, na unidade do Espírito Santo, toda honra e toda glória, por todos os séculos dos séculos.</p>
+      <p><span class="as">AS.:</span> <span class="resp">Amém!</span></p>
+    </div>
+
+    <div class="bloco">
+      <h3 class="sec">Pai-Nosso</h3>
+      <p class="rubrica">Convite por conta do presidente.</p>
+      <p><span class="num">17</span><span class="as">AS.:</span> <span class="resp">Pai nosso que estais nos céus, santificado seja o vosso nome; venha a nós o vosso reino, seja feita a vossa vontade, assim na terra como no céu; o pão nosso de cada dia nos dai hoje; perdoai-nos as nossas ofensas, assim como nós perdoamos a quem nos tem ofendido; e não nos deixeis cair em tentação, mas livrai-nos do mal.</span></p>
+    </div>
+
+    <div class="bloco">
+      <h3 class="sec">Bênção Nupcial</h3>
+      <p class="rubrica">Terminado o Pai-Nosso, o presidente diz:</p>
+      <p><span class="num">18</span><span class="pr">PR.:</span> Irmãos e irmãs em Cristo, roguemos a Deus que derrame suas bênçãos sobre <span class="nome n-noiva1">Noiva 1</span> e <span class="nome n-noivo1">Noivo 1</span>, <span class="nome n-noiva2">Noiva 2</span> e <span class="nome n-noivo2">Noivo 2</span>, unidos no Cristo, tornando cada casal um só coração pela caridade!</p>
+      <p class="rubrica">Momentos de silêncio.</p>
+      <p><span class="pr">PR.:</span> Ó Deus todo-poderoso, vós criastes todas as coisas e desde o princípio ordenastes o universo; criando o ser humano à vossa imagem, quisestes que a mulher fosse para o homem uma companheira inseparável, de modo a já não serem dois, mas uma só carne, ensinando-nos assim a nunca separar o que criastes na unidade.</p>
+      <p>Considerai agora estas vossas filhas <span class="nome n-noiva1">Noiva 1</span> e <span class="nome n-noiva2">Noiva 2</span>, que, unidas no matrimônio aos seus maridos <span class="nome n-noivo1">Noivo 1</span> e <span class="nome n-noivo2">Noivo 2</span>, suplicam a vossa bênção. Que o amor e a paz permaneçam em seus corações, e que elas busquem sempre na Sagrada Escritura o exemplo das santas mulheres. Nelas confiem os seus maridos e saibam honrá-las com a devida estima, reconhecendo-as companheiras e coerdeiras da vida divina, amando-as com aquele amor com que o Cristo amou sua Igreja.</p>
+      <p>Nós vos pedimos, ó Pai, que estes vossos filhos permaneçam firmes na fé e amem os vossos mandamentos; que se conservem fiéis, cada um ao seu cônjuge, e sejam, para todos, um exemplo. Animados pela força do Evangelho, sejam entre todos verdadeiras testemunhas de Cristo. Enfim, após uma vida longa e feliz, alcancem o reino do céu e o convívio dos santos. Por Cristo, nosso Senhor.</p>
+      <p><span class="as">AS.:</span> <span class="resp">Amém!</span></p>
+      <p><span class="pr">PR.:</span> Senhor Jesus Cristo, dissestes aos vossos Apóstolos: Eu vos deixo a paz, eu vos dou a minha paz. Não olheis os nossos pecados, mas a fé que anima vossa Igreja; dai-lhe, segundo o vosso desejo, a paz e a unidade. Vós, que sois Deus, com o Pai e o Espírito Santo!</p>
+      <p><span class="as">AS.:</span> <span class="resp">Amém!</span></p>
+      <p><span class="pr">PR.:</span> A paz do Senhor esteja sempre convosco!</p>
+      <p><span class="as">AS.:</span> <span class="resp">O amor de Cristo nos uniu!</span></p>
+      <p><span class="pr">PR.:</span> Como filhos e filhas do Deus da paz, saudai-vos com um gesto de comunhão fraterna!</p>
+      <p class="rubrica">Todos se cumprimentam segundo o costume do lugar.</p>
+      <h3 class="sec">Cordeiro <span class="ref">(cantado)</span></h3>
+      <p><span class="num">19</span>Cordeiro de Deus, que tirais o pecado do mundo, <b>tende piedade!</b></p>
+      <p>Cordeiro de Deus, que tirais o pecado do mundo, <b>tende piedade de nós!</b></p>
+      <p>Cordeiro de Deus, <b>piedade... Dai-nos a paz... a vossa paz.</b> / Cordeiro de Deus... <b>a vossa paz.</b></p>
+      <p><span class="pr">PR.:</span> Eis o Cordeiro de Deus, que tira o pecado do mundo! Felizes os convidados para a Ceia do Senhor!</p>
+      <p><span class="as">AS.:</span> <span class="resp">Senhor, eu não sou digno de que entreis em minha morada, mas dizei uma palavra e serei salvo!</span></p>
+    </div>
+
+    <div class="bloco">
+      <h3 class="sec">Canto de Comunhão</h3>
+      <p class="fonte-cd">A Primeira que Comungou</p>
+      <p><span class="num">20</span><b>1.</b> A primeira que comungou foi a Virgem Maria, / a primeira que recebeu Jesus no coração. / A primeira que anunciou foi a Virgem Maria / e gerou na fé o profeta que de Isabel nasceu.</p>
+      <p><b>2.</b> Foi por Ela que aconteceu a primeira adoração, / e quando os magos a encontraram, / houve a primeira grande exposição.</p>
+      <p><span class="refrao">Refrão: <b>Mãe, capela do Santíssimo, sacrário do amor, / expõe para nós Teu Filho, / expõe para nós Teu Filho. / Mãe, capela do Santíssimo, morada do Senhor, / expõe para nós Teu Filho, / expõe para nós Teu Filho, / primeiro ostensório do Senhor.</b></span></p>
+    </div>
+
+    <div class="bloco">
+      <h3 class="sec">Pós-Comunhão</h3>
+      <p class="fonte-cd">Alma de Cristo</p>
+      <p>Alma de Cristo, <b>santifica-me!</b> / Corpo de Cristo, <b>salva-me!</b> / Sangue de Cristo, <b>inebria-me!</b> / Água do lado de Cristo, <b>lava-me!</b></p>
+      <p>Paixão de Cristo, <b>conforta-me!</b> / Ó Bom Jesus, <b>escuta-me!</b> / E entre Tuas chagas, <b>esconde-me!</b> / <b>Não permitas que eu me afaste de Ti!</b></p>
+      <p>Do inimigo, <b>defende-me!</b> / E na hora da minha morte, <b>chama-me!</b> / <b>E manda-me a Ti, / para com Teus santos louvar-Te / pelos séculos dos séculos. Amém!</b></p>
+    </div>
+
+    <div class="bloco">
+      <p><span class="oremos-inicial">O</span><b>REMOS</b> <span class="pausa">(pausa)</span>: Fortificai, ó Deus, por este sacrifício, a união conjugal que instituístes na vossa providência, para que se tornem um só coração e uma só alma os que unistes em matrimônio. Por Cristo, nosso Senhor.</p>
+      <p><span class="as">AS.:</span> <span class="resp">Amém!</span></p>
+    </div>
+
+    <div class="banner">Ritos finais</div>
+
+    <div class="bloco">
+      <h3 class="sec">Homenagem aos Noivos</h3>
+      <p class="fonte-cd">No Primeiro Olhar</p>
+      <p><b>1.</b> Quando nós trocamos o primeiro olhar, / o meu coração pediu pra se apaixonar. / Igual ao Sol que nasce e só pertence ao dia, / quando nasci, o meu amor já te pertencia.</p>
+      <p><b>2.</b> Se não existisses, eu te inventaria, / as estrelas, se eu pudesse, te daria. / Prometi a Deus que ao céu vou te levar / e vou gritar pro mundo ouvir / que sempre te amei e vou te amar.</p>
+      <p><span class="refrao">Refrão: <b>Foi no primeiro olhar / que eu te consagrei o meu amor, / e nada vai nos separar, na alegria ou na dor. / O mundo não verá o nosso amor se acabar. / Logo no primeiro olhar, Deus nos casou (no primeiro olhar) / e escreveu seu nome e o meu no azul do céu. / Pra sempre vou te amar.</b></span></p>
+    </div>
+
+    <div class="bloco">
+      <h3 class="sec">Bênção Solene</h3>
+      <p><span class="num">21</span><span class="pr">PR.:</span> Que Deus, vosso Pai, vos conserve no vosso amor, para que a paz de Cristo habite em vós e permaneça em vossas casas!</p>
+      <p><span class="as">AS.:</span> <span class="resp">Amém!</span></p>
+      <p><span class="pr">PR.:</span> Que Deus vos dê a bênção dos filhos, o apoio dos amigos e a paz com todos!</p>
+      <p><span class="as">AS.:</span> <span class="resp">Amém!</span></p>
+      <p><span class="pr">PR.:</span> Sede no mundo sinais do amor de Deus, abri vossas portas aos pobres e infelizes, que um dia vos receberão agradecidos na casa do Pai!</p>
+      <p><span class="as">AS.:</span> <span class="resp">Amém!</span></p>
+      <p><span class="pr">PR.:</span> E a todos vós aqui reunidos, abençoe-vos Deus todo-poderoso, Pai e Filho ✠ e Espírito Santo!</p>
+      <p><span class="as">AS.:</span> <span class="resp">Amém!</span></p>
+      <p><span class="pr">PR.:</span> Glorificai a Deus com vossa vida! Ide em paz, e o Senhor vos acompanhe!</p>
+      <p><span class="as">AS.:</span> <span class="resp">Graças a Deus!</span></p>
+    </div>
+
+    <div class="bloco">
+      <h3 class="sec">Canto Final</h3>
+      <p class="fonte-cd">Oração pela Família</p>
+      <p><span class="num">22</span><b>1.</b> Que nenhuma família comece em qualquer de repente, / que nenhuma família termine por falta de amor. / Que o casal seja um para o outro de corpo e de mente, / e que nada no mundo separe um casal sonhador!</p>
+      <p><b>2.</b> Que nenhuma família se abrigue debaixo da ponte, / que ninguém interfira no lar e na vida dos dois. / Que ninguém os obrigue a viver sem nenhum horizonte, / que eles vivam do ontem, do hoje em função de um depois.</p>
+      <p><span class="refrao">Refrão: <b>Que a família comece e termine sabendo onde vai, / e que o homem carregue nos ombros a graça de um pai. / Que a mulher seja um céu de ternura, aconchego e calor, / e que os filhos conheçam a força que brota do amor! / Abençoa, Senhor, as famílias! Amém! / Abençoa, Senhor, a minha também.</b> (bis)</span></p>
+      <p><b>3.</b> Que marido e mulher tenham força de amar sem medida, / que ninguém vá dormir sem pedir ou sem dar seu perdão. / Que as crianças aprendam no colo o sentido da vida, / que a família celebre a partilha do abraço e do pão!</p>
+      <p><b>4.</b> Que marido e mulher não se traiam, nem traiam seus filhos, / que o ciúme não mate a certeza do amor entre os dois. / Que no seu firmamento a estrela que tem maior brilho / seja a firme esperança de um céu aqui mesmo e depois.</p>
+    </div>
+
+  </div><!-- /colunas -->
+
+  <div class="rodape">Folheto elaborado pela Pastoral da Família</div>
+
+</div><!-- /pagina -->
+
+<script id="scriptFolheto">
+function avisar(msg){
+  var el = document.getElementById('aviso');
+  el.textContent = msg;
+  el.style.display = 'block';
+  clearTimeout(el._t);
+  el._t = setTimeout(function(){ el.style.display = 'none'; }, 12000);
+}
+
+function montarHtmlCompleto(){
+  var css = '';
+  document.querySelectorAll('style').forEach(function(s){ css += s.textContent; });
+  var js = document.getElementById('scriptFolheto').textContent;
+  return '<!DOCTYPE html>\n<html lang="pt-BR">\n<head>\n<meta charset="UTF-8">\n' +
+    '<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
+    '<title>Missa com Casamento — Folheto Editável</title>\n<style>\n' + css + '\n</style>\n</head>\n<body>\n' +
+    document.querySelector('.toolbar').outerHTML + '\n' +
+    document.getElementById('folheto').outerHTML + '\n' +
+    '<script id="scriptFolheto">' + js + '<\/script>\n</body>\n</html>';
+}
+
+function imprimirFolheto(){
+  var w = null;
+  try{ w = window.open('', '_blank'); }catch(e){}
+  if(w && w.document){
+    var css = '';
+    document.querySelectorAll('style').forEach(function(s){ css += s.textContent; });
+    w.document.write('<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8">' +
+      '<title>Missa com Casamento — Folheto</title><style>' + css + '</style></head><body>' +
+      document.getElementById('folheto').outerHTML + '</body></html>');
+    w.document.close();
+    setTimeout(function(){ try{ w.focus(); w.print(); }catch(e){} }, 600);
+    avisar('O folheto abriu numa aba nova. Se a janela de impressão não aparecer sozinha, pressione Ctrl+P nessa aba e escolha "Salvar como PDF".');
+    return;
+  }
+  try{ window.print(); }catch(e){}
+  avisar('O navegador bloqueou a impressão aqui dentro. Clique em "⬇️ Baixar arquivo", abra o arquivo baixado e imprima com Ctrl+P.');
+}
+
+function baixarFolheto(){
+  var html = montarHtmlCompleto();
+  if(window.claude && window.claude.downloads){
+    window.claude.downloads.save({filename:'missa-com-casamento.html', data: html}).then(function(){
+      avisar('Arquivo salvo! Abra "missa-com-casamento.html" no computador (dois cliques) e use Ctrl+P para imprimir ou salvar em PDF.');
+    }).catch(function(err){
+      if(err && err.code === 'declined'){ return; }
+      if(err && err.code === 'extension_not_enabled'){
+        window.claude.downloads.save({filename:'missa-com-casamento.txt', data: html}).then(function(){
+          avisar('Salvo como "missa-com-casamento.txt": renomeie para "missa-com-casamento.html" antes de abrir.');
+        }).catch(function(){ baixarViaLink(html); });
+        return;
+      }
+      baixarViaLink(html);
+    });
+  } else {
+    baixarViaLink(html);
+  }
+}
+
+function baixarViaLink(html){
+  try{
+    var blob = new Blob([html], {type:'text/html'});
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'missa-com-casamento.html';
+    document.body.appendChild(a); a.click(); a.remove();
+    avisar('Arquivo baixado! Abra "missa-com-casamento.html" e use Ctrl+P para imprimir ou salvar em PDF.');
+  }catch(e){
+    avisar('Não foi possível baixar por aqui. Peça o arquivo "missa-com-casamento.html" ao Thales.');
+  }
+}
+
+var CAMPOS_NOMES = [
+  ['inNoiva1','n-noiva1'], ['inNoivo1','n-noivo1'],
+  ['inNoiva2','n-noiva2'], ['inNoivo2','n-noivo2']
+];
+function aplicarNomes(){
+  CAMPOS_NOMES.forEach(function(par){
+    var v = document.getElementById(par[0]).value.trim();
+    if(!v) return;
+    document.querySelectorAll('.'+par[1]).forEach(function(e){ e.textContent = v; });
+  });
+}
+CAMPOS_NOMES.forEach(function(par){
+  document.getElementById(par[0]).addEventListener('keyup', function(ev){ if(ev.key==='Enter') aplicarNomes(); });
+});
+</script>
+
+</body>
+</html>
